@@ -27,10 +27,10 @@ button{border:0;border-radius:8px;padding:12px 14px;font-weight:bold;cursor:poin
 .previewhead .job{font-size:.76em;line-height:1.08}
 .previewbody{width:62.82%;aspect-ratio:69.1/70;height:auto;flex:none;border:1.5px solid #222;background:#fff;padding:3.8% 5.1%;color:#111;overflow:hidden}
 .pbrand{height:13.5%;display:flex;align-items:center;justify-content:space-between;gap:5px}
-.preview-enter{height:4%;flex:none}
+.preview-enter{height:4%;flex:none}.preview-enter.top-gap{height:0}
 .pbrand b{font-size:clamp(18px,4.5vw,25px);line-height:1;font-family:Arial,sans-serif;white-space:nowrap;flex:none}.pbrand span{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;flex:1}.pbrand img:first-child{transform:translateX(2px)}.pbrand img{max-width:28%;max-height:90%;object-fit:contain;margin-left:3px}
 .pdata{border-collapse:collapse;width:100%;font-size:clamp(8px,1.75vw,10px);table-layout:fixed;margin:0}
-.pdata td{border:1px solid #333;padding:1.8% 2.2%;line-height:1.2;overflow-wrap:anywhere}.pdata td:first-child{width:29%;white-space:nowrap}.pdata td:last-child{width:71%}
+.pdata td{height:7.2mm;border:1px solid #333;padding:1.5% 2.2%;line-height:1.2;overflow-wrap:anywhere}.pdata td:first-child{width:29%;white-space:nowrap}.pdata td:last-child{width:71%}
 .pproc{font-size:clamp(7px,1.4vw,8px);line-height:1.18}.pproc b{font-size:1.04em}.pproc ul{margin:1.5% 0;padding-left:4.5%}.pproc li{margin:.7% 0}
 @media(max-width:760px){main{grid-template-columns:1fr}.previewarea{padding:12px}.previewgrid{grid-template-columns:1fr;row-gap:24px}}
 </style>
@@ -83,7 +83,7 @@ function previewCard(person){
   <div class="previewitem">
     <div class="previewhead">${esc(person.name.toUpperCase())}<div class="job">${esc(person.job.toUpperCase())}</div></div>
     <div class="previewbody">
-      <div class="preview-enter"></div>
+      <div class="preview-enter top-gap"></div>
       <div class="pbrand"><b>T-CARD</b><span><img src="${BMA_LOGO}"><img src="${EMP_LOGO}"></span></div>
       <div class="preview-enter"></div>
       <table class="pdata">
