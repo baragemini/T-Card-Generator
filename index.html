@@ -170,9 +170,9 @@ async function generatePDF(){
       while(pdf.getTextWidth(out)>maxWidth && out.length>3){out=out.slice(0,-2).trimEnd()+"…";}
       return out;
     }
-    function drawCard(person,x,y){
-      // Header strip
-      pdf.setDrawColor(...black);pdf.setFillColor(...green);pdf.setLineWidth(.35);
+    function drawCard(person,x,y,headerColor){
+      // Header strip: green page for ON SITE, red page for OFF SITE
+      pdf.setDrawColor(...black);pdf.setFillColor(...headerColor);pdf.setLineWidth(.35);
       pdf.rect(x,y,cardW,headH,"FD");
       setText(17,true);
       pdf.text(fitText(person.name.toUpperCase(),cardW-5,17,true),x+cardW/2,y+7.3,{align:"center"});
@@ -248,14 +248,20 @@ async function generatePDF(){
         yy += lines.length*lineH+0.65;
       });
     }
-    for(let i=0;i<result.people.length;i+=4){
-      if(i>0) pdf.addPage("a4","landscape");
-      const group=result.people.slice(i,i+4);
-      if(group[0])drawCard(group[0],x1,y1);
-      if(group[1])drawCard(group[1],x2,y1);
-      if(group[2])drawCard(group[2],x1,y2);
-      if(group[3])drawCard(group[3],x2,y2);
-    }
+    const pageGroups=[];
+    for(let i=0;i<result.people.length;i+=4) pageGroups.push(result.people.slice(i,i+4));
+    // First print every page with green headers (ON SITE).
+    // Then repeat the exact same pages with red headers (OFF SITE).
+    const headerColors=[green,[225,45,55]];
+    headerColors.forEach((headerColor,colorIndex)=>{
+      pageGroups.forEach((group,pageIndex)=>{
+        if(colorIndex>0 || pageIndex>0) pdf.addPage("a4","landscape");
+        if(group[0])drawCard(group[0],x1,y1,headerColor);
+        if(group[1])drawCard(group[1],x2,y1,headerColor);
+        if(group[2])drawCard(group[2],x1,y2,headerColor);
+        if(group[3])drawCard(group[3],x2,y2,headerColor);
+      });
+    });
     const now=new Date();
     const tanggal=[now.getDate(),now.getMonth()+1,now.getFullYear()].map((v,i)=>i<2?String(v).padStart(2,"0"):String(v)).join("-");
     pdf.save("T-CARD BMA "+tanggal+".pdf");
