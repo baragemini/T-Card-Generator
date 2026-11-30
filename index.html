@@ -213,7 +213,7 @@ function generatePDF(){
       entries.forEach((segments)=>{
         const words=[];
         segments.forEach(segment=>{
-          segment.text.split(/\\s+/).forEach(word=>words.push({word,color:segment.color||black,bold:!!segment.bold}));
+          segment.text.split(/\s+/).forEach(word=>words.push({word,color:segment.color||black,bold:!!segment.bold}));
         });
         const lines=[];
         let line=[], lineWidth=0;
