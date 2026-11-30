@@ -176,10 +176,12 @@ async function generatePDF(){
       pdf.rect(x,y,cardW,headH,"FD");
       const isRedHeader=headerColor[0]>150;
       const headerInk=isRedHeader?[255,255,255]:[20,20,20];
+      const headerName=fitText(person.name.toUpperCase(),cardW-5,17,true);
       setText(17,true);pdf.setTextColor(...headerInk);
-      pdf.text(fitText(person.name.toUpperCase(),cardW-5,17,true),x+cardW/2,y+7.3,{align:"center"});
+      pdf.text(headerName,x+cardW/2,y+7.3,{align:"center"});
+      const headerJob=fitText(person.job.toUpperCase(),cardW-5,13,true);
       setText(13,true);pdf.setTextColor(...headerInk);
-      pdf.text(fitText(person.job.toUpperCase(),cardW-5,13,true),x+cardW/2,y+14.2,{align:"center"});
+      pdf.text(headerJob,x+cardW/2,y+14.2,{align:"center"});
       // Centered body panel
       const px=x+(cardW-panelW)/2, py=y+headH;
       pdf.setLineWidth(.35);pdf.setDrawColor(...black);pdf.setFillColor(255,255,255);
