@@ -146,6 +146,7 @@ function wordCard(person){
   </table>`;
 }
 function generatePDF(){
+  try {
   const result = parsePeople();
   if(result.errors.length){ $("status").textContent=result.errors.join("\n"); return; }
   if(!result.people.length){ $("status").textContent="Masukkan minimal satu data personel."; return; }
@@ -258,10 +259,11 @@ function generatePDF(){
   }catch(err){
     console.error(err);$("status").textContent="Gagal membuat PDF: "+(err.message||err);
   }finally{$("make").disabled=false;}
+  } catch(err) { console.error(err); $("status").textContent="Kesalahan saat menjalankan generator: "+(err.message||err); $("make").disabled=false; }
 }
 
 $("data").addEventListener("input",refreshPreview);
-$("make").addEventListener("click",generatePDF);
+$("make").addEventListener("click",()=>{ try { generatePDF(); } catch(err) { console.error(err); $("status").textContent="Generator error: "+(err.message||err); $("make").disabled=false; } });
 refreshPreview();
 </script>
 </body></html>
