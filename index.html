@@ -181,7 +181,7 @@ async function generatePDF(){
       pdf.rect(px,py,panelW,panelH,"FD");
       // Brand row
       setText(19,true);pdf.text("T-CARD",px+4,py+9);
-      try{pdf.addImage(bmaLogoData,"PNG",px+39,py+2.5,12,8);}
+      try{pdf.addImage(bmaLogoData,"PNG",px+39,py+3.25,12,6.48);}
       catch(e){console.warn("SKK logo could not be embedded",e);}
       try{pdf.addImage(EMP_LOGO,"PNG",px+53,py+2.5,12,8);}
       catch(e){console.warn("EMP logo could not be embedded",e);}
