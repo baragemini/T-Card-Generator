@@ -145,74 +145,109 @@ function wordCard(person){
 }
 function generateWord(){
   const result = parsePeople();
-  if(result.errors.length){
-    $("status").textContent = result.errors.join("\n");
-    return;
-  }
-  if(result.people.length === 0){
-    $("status").textContent = "Masukkan minimal satu data personel.";
-    return;
-  }
-
-  const pages = [];
-  for(let index=0; index<result.people.length; index+=4){
-    const group = result.people.slice(index,index+4);
-    while(group.length<4) group.push(null);
-    const slot = person => `<td class="slot" width="11cm" height="8.77cm" valign="top" align="center">${person ? wordCard(person) : "&nbsp;"}</td>`;
-    const gap = `<td class="gap-cell" width="1cm" height="8.77cm">&nbsp;</td>`;
-    pages.push(`${index>0 ? '<div class="page-break"></div>' : ''}<div class="Section1"><table class="grid" width="23cm" cellspacing="0" cellpadding="0" align="center">
-      <tr height="8.77cm">${slot(group[0])}${gap}${slot(group[1])}</tr>
-      <tr height="1cm"><td colspan="3" height="1cm">&nbsp;</td></tr>
-      <tr height="8.77cm">${slot(group[2])}${gap}${slot(group[3])}</tr>
-    </table></div>`);
-  }
-
-  const css = `
-  @page Section1 { size:29.7cm 21cm; mso-page-orientation:landscape; margin:0.5cm 0cm 0cm 0cm; }
-  .page-break { page-break-before:always; mso-break-type:page-break; height:0; line-height:0; font-size:0; }
-  div.Section1 { page:Section1; width:23cm; height:20.24cm; margin:0 auto; page-break-inside:avoid; overflow:hidden; }
-  body { margin:0; padding:0; font-family:Arial,sans-serif; }
-  table.grid { border-collapse:collapse; table-layout:fixed; width:23cm; margin:0 auto; }
-  table.grid td.gap-cell { width:1cm; padding:0; border:0; }\n  table.grid td.slot { width:11cm; height:8.77cm; padding:0; margin:0; vertical-align:top; text-align:center; }
-  table.tc { width:11cm; height:8.77cm; border-collapse:collapse; table-layout:fixed; margin:0 auto; }
-  table.tc td { padding:0; margin:0; }
-  .head { width:11cm; height:1.77cm; background:#20d875; border:1pt solid #111; text-align:center; vertical-align:middle; font-family:Georgia,serif; font-weight:bold; padding:0.08cm 0.12cm; }
-  .person-name { font:bold 17pt/0.82cm Georgia,serif; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
-  .person-job { font:bold 14pt/0.68cm Georgia,serif; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
-  .body-wrap { width:11cm; height:7cm; text-align:center; vertical-align:top; padding:0; }
-  table.body-panel { width:6.91cm; height:7cm; border-collapse:collapse; table-layout:fixed; margin:0 auto; }
-  .body-cell { width:6.91cm; height:7cm; border-left:1pt solid #111; border-right:1pt solid #111; border-bottom:1pt solid #111; padding:0.25cm 0.35cm !important; vertical-align:top; }
-  table.brand { width:100%; height:0.85cm; margin:0 0 0.08cm 0; }
-  .brand-title { width:52%; font:bold 20pt Arial; vertical-align:middle; }
-  .brand-logos { text-align:right; vertical-align:middle; white-space:nowrap; }
-  .brand-logos img { object-fit:contain; vertical-align:middle; margin-left:0.08cm; }
-  table.identity { width:6.2cm; border-collapse:collapse; table-layout:fixed; margin:0 auto; font:8pt Arial; }\n  .enter-space { font:8pt/8pt Arial; height:8pt; line-height:8pt; margin:0; padding:0; }
-  .identity td { border:0.7pt solid #333; padding:0.10cm 0.18cm; height:0.52cm; }
-  .identity td:first-child { width:1.8cm; }
-  .identity td:last-child { width:4.4cm; }
-  .procedure-title { font:bold 9pt Arial; margin:0 0 0.10cm 0; }
-  .procedure-list { font:7.5pt/1.18 Arial; margin:0; padding-left:0.52cm; padding-right:0.12cm; }
-  .procedure-list li { margin:0 0 0.04cm 0; padding:0; }
-  `;
-  const html = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><meta name="ProgId" content="Word.Document"><style>${css}</style><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]--></head><body>${pages.join("")}</body></html>`;
-  if (!window.htmlDocx || typeof window.htmlDocx.asBlob !== "function") {
+  if(result.errors.length){ $("status").textContent = result.errors.join("\n"); return; }
+  if(!result.people.length){ $("status").textContent = "Masukkan minimal satu data personel."; return; }
+  if(!window.docx || !window.docx.Packer){
     $("status").textContent = "Pustaka DOCX belum termuat. Periksa koneksi internet lalu coba lagi.";
     return;
   }
-  const blob = window.htmlDocx.asBlob(html, {orientation:"landscape", pageSize:{width:16838, height:11906}, margins:{top:283,bottom:0,left:0,right:0}});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  const now = new Date();
-  const tanggal = [now.getDate(), now.getMonth() + 1, now.getFullYear()]
-    .map((value, index) => index < 2 ? String(value).padStart(2, "0") : String(value))
-    .join("-");
-  link.download = `T-CARD BMA ${tanggal}.docx`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-  $("status").textContent = "Berhasil menyiapkan " + result.people.length + " T-CARD. File DOCX sudah diunduh.";
+  $("make").disabled = true;
+  $("status").textContent = "Sedang membuat dokumen DOCX...";
+  try {
+    const D = window.docx;
+    const px = cm => Math.round(cm * 567);
+    const border = {style:D.BorderStyle.SINGLE,size:6,color:"222222"};
+    const noBorder = {style:D.BorderStyle.NONE,size:0,color:"FFFFFF"};
+    const borders = {top:border,bottom:border,left:border,right:border,insideHorizontal:border,insideVertical:border};
+    const noneBorders = {top:noBorder,bottom:noBorder,left:noBorder,right:noBorder,insideHorizontal:noBorder,insideVertical:noBorder};
+    const margins = {top:0,bottom:0,left:0,right:0};
+    const text = (value, opts={}) => new D.Paragraph({
+      alignment:opts.align || D.AlignmentType.LEFT,
+      spacing:{before:0,after:0,line:opts.line || 220},
+      children:[new D.TextRun({text:String(value),bold:!!opts.bold,font:opts.font || "Arial",size:opts.size || 16,color:opts.color || "111111",italics:!!opts.italics})]
+    });
+    const imgBytes = data => Uint8Array.from(atob(data.split(",")[1]), c=>c.charCodeAt(0));
+    const skk = imgBytes(SKK_LOGO), emp = imgBytes(EMP_LOGO);
+    function makeCard(person){
+      const header = new D.Table({
+        width:{size:px(11),type:D.WidthType.DXA}, columnWidths:[px(11)],
+        borders,
+        rows:[new D.TableRow({height:{value:px(1.77),rule:D.HeightRule.EXACT},children:[
+          new D.TableCell({width:{size:px(11),type:D.WidthType.DXA},shading:{fill:"20D875",type:D.ShadingType.CLEAR},margins:{top:90,bottom:70,left:100,right:100},verticalAlign:D.VerticalAlign.CENTER,borders,children:[
+            new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[new D.TextRun({text:person.name.toUpperCase(),bold:true,font:"Georgia",size:34})]}),
+            new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0},children:[new D.TextRun({text:person.job.toUpperCase(),bold:true,font:"Georgia",size:28})]})
+          ]})
+        ]})]
+      });
+      const brand = new D.Table({width:{size:px(6.2),type:D.WidthType.DXA},columnWidths:[px(3.0),px(3.2)],borders:noneBorders,rows:[
+        new D.TableRow({children:[
+          new D.TableCell({width:{size:px(3),type:D.WidthType.DXA},borders:noneBorders,verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:"T-CARD",bold:true,font:"Arial",size:40})]})]}),
+          new D.TableCell({width:{size:px(3.2),type:D.WidthType.DXA},borders:noneBorders,verticalAlign:D.VerticalAlign.CENTER,children:[
+            new D.Paragraph({alignment:D.AlignmentType.RIGHT,spacing:{before:0,after:0},children:[
+              new D.ImageRun({data:skk,transformation:{width:42,height:30},type:"png"}),
+              new D.TextRun({text:" "}),
+              new D.ImageRun({data:emp,transformation:{width:58,height:34},type:"png"})
+            ]})
+          ]})
+        ]})
+      ]});
+      const identityRows = [["Nama",person.name],["Departemen",person.dept],["Perusahaan",person.company]].map(([label,value])=>
+        new D.TableRow({children:[
+          new D.TableCell({width:{size:px(1.8),type:D.WidthType.DXA},margins:{top:65,bottom:65,left:85,right:55},borders,children:[text(label,{size:16})]}),
+          new D.TableCell({width:{size:px(4.4),type:D.WidthType.DXA},margins:{top:65,bottom:65,left:85,right:55},borders,children:[text(value,{size:16})]})
+        ]})
+      );
+      const identity = new D.Table({width:{size:px(6.2),type:D.WidthType.DXA},columnWidths:[px(1.8),px(4.4)],borders,rows:identityRows});
+      const bodyContent = [
+        new D.Paragraph({spacing:{before:0,after:60},children:[new D.TextRun({text:" ",size:12})]}),
+        brand,
+        new D.Paragraph({spacing:{before:0,after:65},children:[new D.TextRun({text:" ",size:12})]}),
+        identity,
+        new D.Paragraph({spacing:{before:0,after:65},children:[new D.TextRun({text:" ",size:12})]}),
+        text("Prosedur Penggunaan T-CARD",{bold:true,size:18}),
+        text("• T-CARD digunakan sebagai penanda POB pekerja di Lokasi",{size:15}),
+        new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:"• Warna ",size:15}),new D.TextRun({text:"Hijau",bold:true,color:"008000",size:15}),new D.TextRun({text:" berarti ON SITE atau Sedang Berada di Lokasi",bold:true,size:15})]}),
+        new D.Paragraph({spacing:{before:0,after:0},children:[new D.TextRun({text:"• Warna ",size:15}),new D.TextRun({text:"Merah",bold:true,color:"FF0000",size:15}),new D.TextRun({text:" berarti OFF SITE atau Sedang tidak berada di lokasi",bold:true,size:15})]}),
+        text("• Balikkan kartu ini bila ingin masuk ke lokasi dan bila ingin keluar dari lokasi",{size:15})
+      ];
+      const panel = new D.Table({width:{size:px(6.91),type:D.WidthType.DXA},columnWidths:[px(6.91)],borders:{top:noBorder,bottom:border,left:border,right:border,insideHorizontal:noBorder,insideVertical:noBorder},rows:[
+        new D.TableRow({height:{value:px(7),rule:D.HeightRule.ATLEAST},children:[
+          new D.TableCell({width:{size:px(6.91),type:D.WidthType.DXA},margins:{top:100,bottom:90,left:180,right:180},verticalAlign:D.VerticalAlign.TOP,children:bodyContent})
+        ]})
+      ]});
+      const card = new D.Table({width:{size:px(11),type:D.WidthType.DXA},columnWidths:[px(11)],borders:noneBorders,rows:[
+        new D.TableRow({children:[new D.TableCell({width:{size:px(11),type:D.WidthType.DXA},margins,verticalAlign:D.VerticalAlign.TOP,borders:noneBorders,children:[header,panel]})]})
+      ]});
+      return card;
+    }
+    const blank = () => new D.Table({width:{size:px(11),type:D.WidthType.DXA},columnWidths:[px(11)],borders:noneBorders,rows:[new D.TableRow({children:[new D.TableCell({borders:noneBorders,children:[text(" ",{size:2})]})]})]});
+    const pages=[];
+    for(let i=0;i<result.people.length;i+=4){
+      const group=result.people.slice(i,i+4);
+      while(group.length<4) group.push(null);
+      const cell = person => new D.TableCell({width:{size:px(11),type:D.WidthType.DXA},margins,verticalAlign:D.VerticalAlign.TOP,borders:noneBorders,children:[person?makeCard(person):blank()]});
+      const gap = () => new D.TableCell({width:{size:px(1),type:D.WidthType.DXA},margins,borders:noneBorders,children:[text(" ",{size:2})]});
+      if(i>0) pages.push(new D.Paragraph({pageBreakBefore:true,spacing:{before:0,after:0},children:[new D.TextRun({text:" ",size:1})]}));
+      pages.push(new D.Table({width:{size:px(23),type:D.WidthType.DXA},columnWidths:[px(11),px(1),px(11)],borders:noneBorders,rows:[
+        new D.TableRow({height:{value:px(8.77),rule:D.HeightRule.ATLEAST},children:[cell(group[0]),gap(),cell(group[1])]}),
+        new D.TableRow({height:{value:px(1),rule:D.HeightRule.EXACT},children:[new D.TableCell({columnSpan:3,borders:noneBorders,margins,children:[text(" ",{size:2})]})]}),
+        new D.TableRow({height:{value:px(8.77),rule:D.HeightRule.ATLEAST},children:[cell(group[2]),gap(),cell(group[3])]})
+      ]}));
+    }
+    const doc = new D.Document({sections:[{properties:{page:{size:{width:16838,height:11906,orientation:D.PageOrientation.LANDSCAPE},margin:{top:283,right:0,bottom:0,left:0}}},children:pages}]});
+    D.Packer.toBlob(doc).then(blob=>{
+      const url=URL.createObjectURL(blob), link=document.createElement("a");
+      const now=new Date(), tanggal=[now.getDate(),now.getMonth()+1,now.getFullYear()].map((v,i)=>i<2?String(v).padStart(2,"0"):String(v)).join("-");
+      link.href=url; link.download="T-CARD BMA "+tanggal+".docx";
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      $("status").textContent="Berhasil membuat "+result.people.length+" T-CARD dalam DOCX asli.";
+    }).catch(err=>{
+      console.error(err); $("status").textContent="Gagal membuat DOCX: "+(err.message||err);
+    }).finally(()=>{$("make").disabled=false;});
+  } catch(err) {
+    console.error(err); $("status").textContent="Gagal membuat DOCX: "+(err.message||err); $("make").disabled=false;
+  }
 }
 
 $("data").addEventListener("input",refreshPreview);
