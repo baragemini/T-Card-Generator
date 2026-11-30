@@ -174,9 +174,11 @@ async function generatePDF(){
       // Header strip: green page for ON SITE, red page for OFF SITE
       pdf.setDrawColor(...black);pdf.setFillColor(...headerColor);pdf.setLineWidth(.35);
       pdf.rect(x,y,cardW,headH,"FD");
-      setText(17,true);
+      const isRedHeader=headerColor[0]>150;
+      const headerInk=isRedHeader?[255,255,255]:[20,20,20];
+      setText(17,true);pdf.setTextColor(...headerInk);
       pdf.text(fitText(person.name.toUpperCase(),cardW-5,17,true),x+cardW/2,y+7.3,{align:"center"});
-      setText(13,true);
+      setText(13,true);pdf.setTextColor(...headerInk);
       pdf.text(fitText(person.job.toUpperCase(),cardW-5,13,true),x+cardW/2,y+14.2,{align:"center"});
       // Centered body panel
       const px=x+(cardW-panelW)/2, py=y+headH;
